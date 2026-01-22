@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age of Empires - 帝国时代</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #gameContainer {
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            padding: 15px;
+            position: relative;
+        }
+
+        #gameCanvas {
+            display: block;
+            border-radius: 10px;
+            background: #3a5f2e;
+        }
+
+        /* 资源栏 */
+        .resource-bar {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 20px;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .resource {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .resource-icon {
+            font-size: 24px;
+        }
+
+        /* 小地图 */
+        .minimap {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            width: 200px;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #minimapCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 控制面板 */
+        .control-panel {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            width: 400px;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 15px;
+            border-radius: 8px;
+            color: #fff;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ffd700;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 5px;
+        }
+
+        .building-buttons, .unit-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            padding: 10px 5px;
+            background: linear-gradient(135deg, #4a6741 0%, #2d4a2e 100%);
+            border: 2px solid #6b8e23;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            border-color: #ffd700;
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-icon {
+            font-size: 24px;
+        }
+
+        .btn-cost {
+            font-size: 10px;
+            color: #ffd700;
+        }
+
+        .btn-disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 菜单界面 */
+        .menu-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            z-index: 100;
+        }
+
+        .menu-overlay.hidden {
+            display: none;
+        }
+
+        h1 {
+            font-size: 48px;
+            color: #ffd700;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            font-family: 'Times New Roman', serif;
+        }
+
+        .subtitle {
+            color: #c9a227;
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .menu-btn {
+            padding: 15px 50px;
+            font-size: 20px;
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #4a6741 0%, #2d4a2e 100%);
+            color: #ffd700;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            background: linear-gradient(135deg, #5a7741 0%, #3d5a3e 100%);
+        }
+
+        .controls-info {
+            margin-top: 30px;
+            text-align: center;
+            color: #c9a227;
+            line-height: 2;
+            font-size: 14px;
+        }
+
+        /* 音效控制 */
+        .sound-toggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ffd700;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 24px;
+            z-index: 50;
+            transition: transform 0.2s;
+        }
+
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* 提示信息 */
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 200;
+            border: 1px solid #ffd700;
+            display: none;
+        }
+
+        /* 通知消息 */
+        .notifications {
+            position: absolute;
+            top: 70px;
+            right: 15px;
+            width: 300px;
+            pointer-events: none;
+        }
+
+        .notification {
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffd700;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            border-left: 3px solid #ffd700;
+            animation: slideIn 0.3s ease-out;
+            font-size: 14px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .control-panel {
+                width: 300px;
+            }
+
+            .minimap {
+                width: 150px;
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="1200" height="700"></canvas>
+
+        <!-- 资源栏 -->
+        <div class="resource-bar" id="resourceBar" style="display: none;">
+            <div class="resource">
+                <span class="resource-icon">🪵</span>
+                <span id="woodCount">0</span>
+            </div>
+            <div class="resource">
+                <span class="resource-icon">🌾</span>
+                <span id="foodCount">0</span>
+            </div>
+            <div class="resource">
+                <span class="resource-icon">💰</span>
+                <span id="goldCount">0</span>
+            </div>
+            <div class="resource">
+                <span class="resource-icon">🪨</span>
+                <span id="stoneCount">0</span>
+            </div>
+            <div class="resource">
+                <span class="resource-icon">👥</span>
+                <span id="populationCount">0/50</span>
+            </div>
+            <div class="resource">
+                <span class="resource-icon">⏱️</span>
+                <span id="gameTime">00:00</span>
+            </div>
+        </div>
+
+        <!-- 小地图 -->
+        <div class="minimap" id="minimap" style="display: none;">
+            <canvas id="minimapCanvas"></canvas>
+        </div>
+
+        <!-- 控制面板 -->
+        <div class="control-panel" id="controlPanel" style="display: none;">
+            <div class="panel-title" id="panelTitle">选择单位</div>
+            <div id="panelContent">
+                <p style="color: #aaa; font-size: 14px;">点击地图上的单位或建筑查看选项</p>
+            </div>
+        </div>
+
+        <!-- 音效开关 -->
+        <button class="sound-toggle" id="soundToggle">🔊</button>
+
+        <!-- 通知消息 -->
+        <div class="notifications" id="notifications"></div>
+
+        <!-- 开始菜单 -->
+        <div class="menu-overlay" id="startMenu">
+            <h1>⚔️ Age of Empires</h1>
+            <p class="subtitle">帝国时代 - Real-Time Strategy</p>
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="game.start()">开始游戏</button>
+                <button class="menu-btn" onclick="location.href='about.html'">关于</button>
+            </div>
+            <div class="controls-info">
+                <p>🖱️ 左键选择单位/建筑 | 右键移动/攻击/采集</p>
+                <p>⌨️ WASD/方向键 移动地图 | 鼠标滚轮 缩放</p>
+                <p>⌨️ Space 暂停 | ESC 返回菜单</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 游戏配置 ====================
+        const CONFIG = {
+            MAP_WIDTH: 2000,
+            MAP_HEIGHT: 2000,
+            TILE_SIZE: 50,
+            CAMERA_SPEED: 15,
+            MAX_POPULATION: 50,
+            INITIAL_RESOURCES: {
+                wood: 200,
+                food: 200,
+                gold: 100,
+                stone: 100
+            }
+        };
+
+        // ==================== 资源类型 ====================
+        const ResourceType = {
+            WOOD: 'wood',
+            FOOD: 'food',
+            GOLD: 'gold',
+            STONE: 'stone'
+        };
+
+        // ==================== 单位类型 ====================
+        const UnitType = {
+            VILLAGER: {
+                name: '村民',
+                icon: '👨‍🌾',
+                cost: { food: 50 },
+                hp: 50,
+                attack: 3,
+                speed: 2,
+                attackSpeed: 1000,
+                gatherRate: 10
+            },
+            SOLDIER: {
+                name: '士兵',
+                icon: '⚔️',
+                cost: { food: 60, gold: 20 },
+                hp: 100,
+                attack: 12,
+                speed: 2.5,
+                attackSpeed: 800,
+                gatherRate: 0
+            },
+            SCOUT: {
+                name: '侦察兵',
+                icon: '🐎',
+                cost: { food: 80 },
+                hp: 60,
+                attack: 5,
+                speed: 5,
+                attackSpeed: 600,
+                gatherRate: 0
+            }
+        };
+
+        // ==================== 建筑类型 ====================
+        const BuildingType = {
+            TOWN_CENTER: {
+                name: '城镇中心',
+                icon: '🏛️',
+                cost: { wood: 200, stone: 100 },
+                hp: 1000,
+                size: 100,
+                canTrain: ['VILLAGER'],
+                providePopulation: 5
+            },
+            BARRACKS: {
+                name: '兵营',
+                icon: '⚔️',
+                cost: { wood: 150 },
+                hp: 500,
+                size: 80,
+                canTrain: ['SOLDIER', 'SCOUT'],
+                providePopulation: 0
+            },
+            HOUSE: {
+                name: '房屋',
+                icon: '🏠',
+                cost: { wood: 50 },
+                hp: 200,
+                size: 50,
+                canTrain: [],
+                providePopulation: 5
+            },
+            FARM: {
+                name: '农田',
+                icon: '🌾',
+                cost: { wood: 100 },
+                hp: 150,
+                size: 80,
+                canTrain: [],
+                providePopulation: 0,
+                generateResource: 'food'
+            },
+            LUMBER_CAMP: {
+                name: '伐木场',
+                icon: '🪓',
+                cost: { wood: 100 },
+                hp: 200,
+                size: 70,
+                canTrain: [],
+                providePopulation: 0
+            },
+            MINING_CAMP: {
+                name: '采矿场',
+                icon: '⛏️',
+                cost: { wood: 100 },
+                hp: 200,
+                size: 70,
+                canTrain: [],
+                providePopulation: 0
+            }
+        };
+
+        // ==================== 音频管理器 ====================
+        class AudioManager {
+            constructor() {
+                this.enabled = true;
+                this.audioContext = null;
+                this.initialized = false;
+            }
+
+            init() {
+                if (this.initialized) return;
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.initialized = true;
+                } catch (e) {
+                    console.warn('Web Audio API not supported');
+                }
+            }
+
+            playTone(frequency, duration, type = 'sine', volume = 0.1) {
+                if (!this.enabled || !this.initialized) return;
+
+                try {
+                    const osc = this.audioContext.createOscillator();
+                    const gain = this.audioContext.createGain();
+
+                    osc.frequency.value = frequency;
+                    osc.type = type;
+
+                    gain.gain.setValueAtTime(volume, this.audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.audioContext.destination);
+
+                    osc.start();
+                    osc.stop(this.audioContext.currentTime + duration);
+                } catch (e) {}
+            }
+
+            playClick() { this.playTone(800, 0.1, 'sine', 0.1); }
+            playBuild() { this.playTone(400, 0.3, 'square', 0.15); }
+            playTrain() { this.playTone(600, 0.2, 'triangle', 0.1); }
+            playAttack() { this.playTone(200, 0.15, 'sawtooth', 0.15); }
+            playGather() { this.playTone(1000, 0.05, 'sine', 0.05); }
+            playError() { this.playTone(150, 0.3, 'sawtooth', 0.2); }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                return this.enabled;
+            }
+        }
+
+        // ==================== 资源管理器 ====================
+        class ResourceManager {
+            constructor() {
+                this.resources = { ...CONFIG.INITIAL_RESOURCES };
+                this.population = 0;
+                this.maxPopulation = 10;
+            }
+
+            canAfford(cost) {
+                for (let resource in cost) {
+                    if (this.resources[resource] < cost[resource]) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            spend(cost) {
+                for (let resource in cost) {
+                    this.resources[resource] -= cost[resource];
+                }
+            }
+
+            add(type, amount) {
+                this.resources[type] += amount;
+            }
+
+            get(type) {
+                return this.resources[type];
+            }
+
+            updatePopulation(current, max) {
+                this.population = current;
+                this.maxPopulation = max;
+            }
+        }
+
+        // ==================== 单位类 ====================
+        class Unit {
+            constructor(type, x, y, player) {
+                this.type = type;
+                this.x = x;
+                this.y = y;
+                this.player = player;
+                this.data = UnitType[type];
+                this.hp = this.data.hp;
+                this.maxHp = this.data.hp;
+                this.selected = false;
+                this.target = null;
+                this.gathering = null;
+                this.lastAttack = 0;
+                this.carryAmount = 0;
+                this.carryType = null;
+                this.maxCarry = 10;
+            }
+
+            update(deltaTime, game) {
+                // 移动到目标
+                if (this.target) {
+                    const dx = this.target.x - this.x;
+                    const dy = this.target.y - this.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist > 5) {
+                        const moveX = (dx / dist) * this.data.speed * deltaTime * 0.06;
+                        const moveY = (dy / dist) * this.data.speed * deltaTime * 0.06;
+                        this.x += moveX;
+                        this.y += moveY;
+                    } else {
+                        // 到达目标
+                        if (this.target.action === 'gather') {
+                            this.gather(game);
+                        } else if (this.target.action === 'attack') {
+                            this.attack(game);
+                        } else if (this.target.action === 'build') {
+                            this.build(game);
+                        } else if (this.target.action === 'dropoff') {
+                            this.dropoff(game);
+                        }
+                        this.target = null;
+                    }
+                }
+
+                // 自动寻找资源返回
+                if (this.carryAmount >= this.maxCarry && !this.target) {
+                    const townCenter = this.findNearestDropoff(game);
+                    if (townCenter) {
+                        this.target = {
+                            x: townCenter.x,
+                            y: townCenter.y,
+                            action: 'dropoff'
+                        };
+                    }
+                }
+            }
+
+            gather(game) {
+                if (this.data.gatherRate > 0 && this.gathering) {
+                    this.carryAmount++;
+                    this.carryType = this.gathering.type;
+
+                    game.audioManager.playGather();
+                    game.showNotification(`${this.data.icon} 采集 ${this.carryAmount}/${this.maxCarry}`);
+
+                    if (this.carryAmount >= this.maxCarry) {
+                        const townCenter = this.findNearestDropoff(game);
+                        if (townCenter) {
+                            this.target = {
+                                x: townCenter.x,
+                                y: townCenter.y,
+                                action: 'dropoff'
+                            };
+                        }
+                    }
+                }
+            }
+
+            attack(game) {
+                const now = Date.now();
+                if (now - this.lastAttack >= this.data.attackSpeed) {
+                    this.lastAttack = now;
+                    game.audioManager.playAttack();
+
+                    if (this.target.entity) {
+                        this.target.entity.hp -= this.data.attack;
+                        if (this.target.entity.hp <= 0) {
+                            game.removeEntity(this.target.entity);
+                        }
+                    }
+                }
+            }
+
+            build(game) {
+                if (this.target.building) {
+                    this.target.building.progress += 10;
+                    if (this.target.building.progress >= 100) {
+                        this.target.building.completed = true;
+                        game.showNotification(`✅ ${this.target.building.data.name} 建造完成！`);
+                        game.audioManager.playBuild();
+                    }
+                }
+            }
+
+            dropoff(game) {
+                if (this.carryAmount > 0) {
+                    game.resourceManager.add(this.carryType, this.carryAmount);
+                    this.carryAmount = 0;
+                    this.carryType = null;
+
+                    // 返回继续采集
+                    if (this.gathering) {
+                        this.target = {
+                            x: this.gathering.x,
+                            y: this.gathering.y,
+                            action: 'gather',
+                            resource: this.gathering
+                        };
+                    }
+                }
+            }
+
+            findNearestDropoff(game) {
+                let nearest = null;
+                let minDist = Infinity;
+
+                game.buildings.forEach(building => {
+                    if (building.completed && building.data === BuildingType.TOWN_CENTER) {
+                        const dx = building.x - this.x;
+                        const dy = building.y - this.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            nearest = building;
+                        }
+                    }
+                });
+
+                return nearest;
+            }
+
+            render(ctx, camera) {
+                const screenX = this.x - camera.x;
+                const screenY = this.y - camera.y;
+
+                // 绘制选中光圈
+                if (this.selected) {
+                    ctx.beginPath();
+                    ctx.arc(screenX, screenY, 25, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#00ff00';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+
+                // 绘制单位
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.data.icon, screenX, screenY);
+
+                // 绘制生命值
+                if (this.hp < this.maxHp) {
+                    const hpWidth = 40;
+                    const hpHeight = 4;
+                    const hpX = screenX - hpWidth / 2;
+                    const hpY = screenY - 25;
+
+                    ctx.fillStyle = '#ff0000';
+                    ctx.fillRect(hpX, hpY, hpWidth, hpHeight);
+
+                    ctx.fillStyle = '#00ff00';
+                    ctx.fillRect(hpX, hpY, hpWidth * (this.hp / this.maxHp), hpHeight);
+                }
+
+                // 绘制携带资源指示
+                if (this.carryAmount > 0) {
+                    ctx.font = '12px Arial';
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillText(`${this.carryAmount}/${this.maxCarry}`, screenX, screenY + 25);
+                }
+            }
+        }
+
+        // ==================== 建筑类 ====================
+        class Building {
+            constructor(type, x, y, player) {
+                this.type = type;
+                this.x = x;
+                this.y = y;
+                this.player = player;
+                this.data = BuildingType[type];
+                this.hp = this.data.hp;
+                this.maxHp = this.data.hp;
+                this.selected = false;
+                this.completed = false;
+                this.progress = 0;
+                this.trainingQueue = [];
+                this.trainingProgress = 0;
+            }
+
+            update(deltaTime, game) {
+                // 训练单位
+                if (this.completed && this.trainingQueue.length > 0) {
+                    this.trainingProgress += deltaTime * 0.02;
+
+                    if (this.trainingProgress >= 100) {
+                        const unitType = this.trainingQueue.shift();
+                        this.trainUnit(unitType, game);
+                        this.trainingProgress = 0;
+                    }
+                }
+            }
+
+            trainUnit(unitType, game) {
+                const unit = new Unit(unitType, this.x, this.y + this.data.size, 0);
+                game.units.push(unit);
+                game.audioManager.playTrain();
+                game.showNotification(`✅ ${UnitType[unitType].name} 训练完成！`);
+            }
+
+            render(ctx, camera) {
+                const screenX = this.x - camera.x;
+                const screenY = this.y - camera.y;
+                const size = this.data.size;
+
+                // 绘制建造进度
+                if (!this.completed) {
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                    ctx.fillRect(screenX - size/2, screenY - size/2, size, size);
+
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillRect(screenX - size/2, screenY + size/2 + 5, size * (this.progress / 100), 5);
+
+                    ctx.font = '14px Arial';
+                    ctx.fillStyle = '#fff';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`${Math.floor(this.progress)}%`, screenX, screenY);
+                }
+
+                // 绘制选中光圈
+                if (this.selected) {
+                    ctx.strokeStyle = '#00ff00';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(screenX - size/2 - 5, screenY - size/2 - 5, size + 10, size + 10);
+                }
+
+                // 绘制建筑
+                ctx.font = `${size}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.data.icon, screenX, screenY);
+
+                // 绘制生命值
+                if (this.hp < this.maxHp) {
+                    const hpWidth = size;
+                    const hpHeight = 5;
+                    const hpX = screenX - hpWidth / 2;
+                    const hpY = screenY - size/2 - 10;
+
+                    ctx.fillStyle = '#ff0000';
+                    ctx.fillRect(hpX, hpY, hpWidth, hpHeight);
+
+                    ctx.fillStyle = '#00ff00';
+                    ctx.fillRect(hpX, hpY, hpWidth * (this.hp / this.maxHp), hpHeight);
+                }
+
+                // 绘制训练进度
+                if (this.completed && this.trainingQueue.length > 0) {
+                    const unitType = this.trainingQueue[0];
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    ctx.fillRect(screenX - size/2, screenY - size/2, size, 10);
+                    ctx.fillStyle = '#00ff00';
+                    ctx.fillRect(screenX - size/2, screenY - size/2, size * (this.trainingProgress / 100), 10);
+                }
+            }
+        }
+
+        // ==================== 资源节点类 ====================
+        class ResourceNode {
+            constructor(type, x, y, amount) {
+                this.type = type;
+                this.x = x;
+                this.y = y;
+                this.amount = amount;
+                this.maxAmount = amount;
+            }
+
+            render(ctx, camera) {
+                const screenX = this.x - camera.x;
+                const screenY = this.y - camera.y;
+
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const icons = {
+                    wood: '🌲',
+                    food: '🌾',
+                    gold: '💎',
+                    stone: '🪨'
+                };
+
+                ctx.fillText(icons[this.type], screenX, screenY);
+
+                // 显示剩余量
+                if (this.amount < this.maxAmount) {
+                    ctx.font = '12px Arial';
+                    ctx.fillStyle = '#ffd700';
+                    ctx.fillText(`${this.amount}`, screenX, screenY + 25);
+                }
+            }
+        }
+
+        // ==================== 相机类 ====================
+        class Camera {
+            constructor() {
+                this.x = 0;
+                this.y = 0;
+                this.zoom = 1;
+            }
+
+            move(dx, dy) {
+                this.x += dx;
+                this.y += dy;
+                this.x = Math.max(0, Math.min(this.x, CONFIG.MAP_WIDTH - 1200));
+                this.y = Math.max(0, Math.min(this.y, CONFIG.MAP_HEIGHT - 700));
+            }
+
+            centerOn(x, y) {
+                this.x = x - 600;
+                this.y = y - 350;
+                this.x = Math.max(0, Math.min(this.x, CONFIG.MAP_WIDTH - 1200));
+                this.y = Math.max(0, Math.min(this.y, CONFIG.MAP_HEIGHT - 700));
+            }
+        }
+
+        // ==================== 主游戏类 ====================
+        class Game {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.minimapCanvas = document.getElementById('minimapCanvas');
+                this.minimapCtx = this.minimapCanvas.getContext('2d');
+
+                this.camera = new Camera();
+                this.resourceManager = new ResourceManager();
+                this.audioManager = new AudioManager();
+
+                this.units = [];
+                this.buildings = [];
+                this.resources = [];
+                this.selectedUnits = [];
+                this.selectedBuilding = null;
+
+                this.keys = {};
+                this.mouse = { x: 0, y: 0 };
+                this.gameTime = 0;
+                this.lastTime = 0;
+                this.running = false;
+
+                this.setupEventListeners();
+                this.initializeMap();
+            }
+
+            setupEventListeners() {
+                // 键盘事件
+                document.addEventListener('keydown', (e) => {
+                    this.keys[e.key] = true;
+
+                    if (e.key === 'Escape') {
+                        this.showMenu();
+                    }
+                    if (e.key === ' ') {
+                        this.togglePause();
+                    }
+                });
+
+                document.addEventListener('keyup', (e) => {
+                    this.keys[e.key] = false;
+                });
+
+                // 鼠标事件
+                this.canvas.addEventListener('click', (e) => {
+                    if (!this.running) return;
+                    this.handleClick(e);
+                });
+
+                this.canvas.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    if (!this.running) return;
+                    this.handleRightClick(e);
+                });
+
+                this.canvas.addEventListener('mousemove', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    this.mouse.x = e.clientX - rect.left;
+                    this.mouse.y = e.clientY - rect.top;
+                });
+
+                // 音效开关
+                document.getElementById('soundToggle').addEventListener('click', () => {
+                    const enabled = this.audioManager.toggle();
+                    document.getElementById('soundToggle').textContent = enabled ? '🔊' : '🔇';
+                });
+            }
+
+            initializeMap() {
+                // 创建资源节点
+                for (let i = 0; i < 50; i++) {
+                    const types = ['wood', 'food', 'gold', 'stone'];
+                    const type = types[Math.floor(Math.random() * types.length)];
+                    const x = Math.random() * (CONFIG.MAP_WIDTH - 200) + 100;
+                    const y = Math.random() * (CONFIG.MAP_HEIGHT - 200) + 100;
+                    const amount = Math.floor(Math.random() * 500) + 200;
+                    this.resources.push(new ResourceNode(type, x, y, amount));
+                }
+
+                // 创建初始城镇中心
+                const townCenter = new Building('TOWN_CENTER', 400, 400, 0);
+                townCenter.completed = true;
+                this.buildings.push(townCenter);
+
+                // 创建初始村民
+                for (let i = 0; i < 3; i++) {
+                    const villager = new Unit('VILLAGER', 400 + i * 30, 500, 0);
+                    this.units.push(villager);
+                }
+            }
+
+            start() {
+                this.audioManager.init();
+                this.running = true;
+
+                document.getElementById('startMenu').classList.add('hidden');
+                document.getElementById('resourceBar').style.display = 'flex';
+                document.getElementById('minimap').style.display = 'block';
+                document.getElementById('controlPanel').style.display = 'block';
+
+                this.minimapCanvas.width = 200;
+                this.minimapCanvas.height = 200;
+
+                this.lastTime = performance.now();
+                this.gameLoop(this.lastTime);
+            }
+
+            showMenu() {
+                this.running = false;
+                document.getElementById('startMenu').classList.remove('hidden');
+                document.getElementById('resourceBar').style.display = 'none';
+                document.getElementById('minimap').style.display = 'none';
+                document.getElementById('controlPanel').style.display = 'none';
+            }
+
+            togglePause() {
+                this.running = !this.running;
+                if (this.running) {
+                    this.lastTime = performance.now();
+                    this.gameLoop(this.lastTime);
+                }
+            }
+
+            gameLoop(currentTime) {
+                if (!this.running) return;
+
+                const deltaTime = currentTime - this.lastTime;
+                this.lastTime = currentTime;
+
+                this.update(deltaTime);
+                this.render();
+
+                requestAnimationFrame((time) => this.gameLoop(time));
+            }
+
+            update(deltaTime) {
+                // 更新游戏时间
+                this.gameTime += deltaTime;
+
+                // 相机移动
+                if (this.keys['w'] || this.keys['W'] || this.keys['ArrowUp']) {
+                    this.camera.move(0, -CONFIG.CAMERA_SPEED);
+                }
+                if (this.keys['s'] || this.keys['S'] || this.keys['ArrowDown']) {
+                    this.camera.move(0, CONFIG.CAMERA_SPEED);
+                }
+                if (this.keys['a'] || this.keys['A'] || this.keys['ArrowLeft']) {
+                    this.camera.move(-CONFIG.CAMERA_SPEED, 0);
+                }
+                if (this.keys['d'] || this.keys['D'] || this.keys['ArrowRight']) {
+                    this.camera.move(CONFIG.CAMERA_SPEED, 0);
+                }
+
+                // 更新单位
+                this.units.forEach(unit => unit.update(deltaTime, this));
+
+                // 更新建筑
+                this.buildings.forEach(building => building.update(deltaTime, this));
+
+                // 更新资源
+                this.resources = this.resources.filter(r => r.amount > 0);
+
+                // 更新人口
+                let currentPop = this.units.length;
+                let maxPop = 10;
+                this.buildings.forEach(b => {
+                    if (b.completed) {
+                        maxPop += b.data.providePopulation;
+                    }
+                });
+                this.resourceManager.updatePopulation(currentPop, maxPop);
+
+                // 更新UI
+                this.updateUI();
+            }
+
+            render() {
+                const ctx = this.ctx;
+                const W = this.canvas.width;
+                const H = this.canvas.height;
+
+                // 清空画布
+                ctx.fillStyle = '#3a5f2e';
+                ctx.fillRect(0, 0, W, H);
+
+                // 绘制网格
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
+                ctx.lineWidth = 1;
+                const startX = Math.floor(this.camera.x / CONFIG.TILE_SIZE) * CONFIG.TILE_SIZE;
+                const startY = Math.floor(this.camera.y / CONFIG.TILE_SIZE) * CONFIG.TILE_SIZE;
+
+                for (let x = startX; x < this.camera.x + W + CONFIG.TILE_SIZE; x += CONFIG.TILE_SIZE) {
+                    for (let y = startY; y < this.camera.y + H + CONFIG.TILE_SIZE; y += CONFIG.TILE_SIZE) {
+                        ctx.strokeRect(x - this.camera.x, y - this.camera.y, CONFIG.TILE_SIZE, CONFIG.TILE_SIZE);
+                    }
+                }
+
+                // 绘制地图边界
+                ctx.strokeStyle = '#ff0000';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(-this.camera.x, -this.camera.y, CONFIG.MAP_WIDTH, CONFIG.MAP_HEIGHT);
+
+                // 绘制资源
+                this.resources.forEach(resource => {
+                    if (this.isInViewport(resource)) {
+                        resource.render(ctx, this.camera);
+                    }
+                });
+
+                // 绘制建筑
+                this.buildings.forEach(building => {
+                    if (this.isInViewport(building)) {
+                        building.render(ctx, this.camera);
+                    }
+                });
+
+                // 绘制单位
+                this.units.forEach(unit => {
+                    if (this.isInViewport(unit)) {
+                        unit.render(ctx, this.camera);
+                    }
+                });
+
+                // 绘制小地图
+                this.renderMinimap();
+            }
+
+            isInViewport(entity) {
+                const screenX = entity.x - this.camera.x;
+                const screenY = entity.y - this.camera.y;
+                const margin = 50;
+                return screenX > -margin && screenX < this.canvas.width + margin &&
+                       screenY > -margin && screenY < this.canvas.height + margin;
+            }
+
+            renderMinimap() {
+                const ctx = this.minimapCtx;
+                const W = this.minimapCanvas.width;
+                const H = this.minimapCanvas.height;
+                const scaleX = W / CONFIG.MAP_WIDTH;
+                const scaleY = H / CONFIG.MAP_HEIGHT;
+
+                // 背景
+                ctx.fillStyle = '#2d4a2e';
+                ctx.fillRect(0, 0, W, H);
+
+                // 资源
+                this.resources.forEach(r => {
+                    const colors = { wood: '#228B22', food: '#DAA520', gold: '#FFD700', stone: '#808080' };
+                    ctx.fillStyle = colors[r.type];
+                    ctx.fillRect(r.x * scaleX, r.y * scaleY, 3, 3);
+                });
+
+                // 建筑
+                this.buildings.forEach(b => {
+                    ctx.fillStyle = b.player === 0 ? '#00ff00' : '#ff0000';
+                    ctx.fillRect(b.x * scaleX - 3, b.y * scaleY - 3, 6, 6);
+                });
+
+                // 单位
+                this.units.forEach(u => {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(u.x * scaleX - 1, u.y * scaleY - 1, 2, 2);
+                });
+
+                // 视口框
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(
+                    this.camera.x * scaleX,
+                    this.camera.y * scaleY,
+                    this.canvas.width * scaleX,
+                    this.canvas.height * scaleY
+                );
+            }
+
+            handleClick(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left + this.camera.x;
+                const y = e.clientY - rect.top + this.camera.y;
+
+                // 检查点击单位
+                let clickedUnit = null;
+                for (const unit of this.units) {
+                    const dx = unit.x - x;
+                    const dy = unit.y - y;
+                    if (Math.sqrt(dx*dx + dy*dy) < 20) {
+                        clickedUnit = unit;
+                        break;
+                    }
+                }
+
+                if (clickedUnit) {
+                    this.selectUnit(clickedUnit);
+                    this.audioManager.playClick();
+                    return;
+                }
+
+                // 检查点击建筑
+                let clickedBuilding = null;
+                for (const building of this.buildings) {
+                    const dx = building.x - x;
+                    const dy = building.y - y;
+                    if (Math.abs(dx) < building.data.size/2 && Math.abs(dy) < building.data.size/2) {
+                        clickedBuilding = building;
+                        break;
+                    }
+                }
+
+                if (clickedBuilding) {
+                    this.selectBuilding(clickedBuilding);
+                    this.audioManager.playClick();
+                    return;
+                }
+
+                // 点击空白处取消选择
+                this.deselectAll();
+            }
+
+            handleRightClick(e) {
+                const rect = this.canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left + this.camera.x;
+                const y = e.clientY - rect.top + this.camera.y;
+
+                // 检查是否点击资源
+                for (const resource of this.resources) {
+                    const dx = resource.x - x;
+                    const dy = resource.y - y;
+                    if (Math.sqrt(dx*dx + dy*dy) < 25) {
+                        this.selectedUnits.forEach(unit => {
+                            unit.target = {
+                                x: resource.x,
+                                y: resource.y,
+                                action: 'gather',
+                                resource: resource
+                            };
+                            unit.gathering = resource;
+                        });
+                        return;
+                    }
+                }
+
+                // 检查是否点击敌人（这里简化为没有敌人）
+                // 移动命令
+                this.selectedUnits.forEach((unit, index) => {
+                    const offsetX = (index % 3) * 20;
+                    const offsetY = Math.floor(index / 3) * 20;
+                    unit.target = {
+                        x: x + offsetX,
+                        y: y + offsetY
+                    };
+                    unit.gathering = null;
+                });
+            }
+
+            selectUnit(unit) {
+                this.deselectAll();
+                unit.selected = true;
+                this.selectedUnits = [unit];
+                this.updateControlPanel();
+            }
+
+            selectBuilding(building) {
+                this.deselectAll();
+                building.selected = true;
+                this.selectedBuilding = building;
+                this.updateControlPanel();
+            }
+
+            deselectAll() {
+                this.units.forEach(u => u.selected = false);
+                this.buildings.forEach(b => b.selected = false);
+                this.selectedUnits = [];
+                this.selectedBuilding = null;
+                this.updateControlPanel();
+            }
+
+            updateControlPanel() {
+                const panel = document.getElementById('panelContent');
+                const title = document.getElementById('panelTitle');
+
+                if (this.selectedUnits.length > 0) {
+                    const unit = this.selectedUnits[0];
+                    title.textContent = unit.data.name;
+
+                    panel.innerHTML = `
+                        <p style="margin: 10px 0;">生命值: ${unit.hp}/${unit.maxHp}</p>
+                        <p style="margin: 10px 0;">攻击力: ${unit.data.attack}</p>
+                        ${unit.carryAmount > 0 ? `<p style="margin: 10px 0;">携带: ${unit.carryAmount} ${unit.carryType}</p>` : ''}
+                    `;
+                } else if (this.selectedBuilding) {
+                    const building = this.selectedBuilding;
+                    title.textContent = building.data.name;
+
+                    if (building.completed && building.data.canTrain.length > 0) {
+                        let buttons = '<div class="unit-buttons">';
+                        building.data.canTrain.forEach(unitType => {
+                            const unit = UnitType[unitType];
+                            const canAfford = this.resourceManager.canAfford(unit.cost);
+                            buttons += `
+                                <button class="action-btn ${canAfford ? '' : 'btn-disabled'}"
+                                        onclick="game.trainUnit('${unitType}')"
+                                        ${canAfford ? '' : 'disabled'}>
+                                    <span class="btn-icon">${unit.icon}</span>
+                                    <span>${unit.name}</span>
+                                    <span class="btn-cost">${this.formatCost(unit.cost)}</span>
+                                </button>
+                            `;
+                        });
+                        buttons += '</div>';
+                        panel.innerHTML = buttons;
+                    } else if (!building.completed) {
+                        panel.innerHTML = `<p style="color: #ff6600;">建造中: ${Math.floor(building.progress)}%</p>`;
+                    } else {
+                        panel.innerHTML = '<p style="color: #aaa;">此建筑没有可用操作</p>';
+                    }
+                } else {
+                    title.textContent = '选择单位';
+                    panel.innerHTML = '<p style="color: #aaa; font-size: 14px;">点击地图上的单位或建筑查看选项</p>';
+                }
+            }
+
+            trainUnit(unitType) {
+                if (!this.selectedBuilding) return;
+
+                const unit = UnitType[unitType];
+
+                // 检查人口
+                if (this.units.length >= this.resourceManager.maxPopulation) {
+                    this.showNotification('❌ 人口已达上限！');
+                    this.audioManager.playError();
+                    return;
+                }
+
+                // 检查资源
+                if (!this.resourceManager.canAfford(unit.cost)) {
+                    this.showNotification('❌ 资源不足！');
+                    this.audioManager.playError();
+                    return;
+                }
+
+                this.resourceManager.spend(unit.cost);
+                this.selectedBuilding.trainingQueue.push(unitType);
+                this.audioManager.playTrain();
+                this.showNotification(`🔨 开始训练 ${unit.name}`);
+                this.updateControlPanel();
+            }
+
+            buildBuilding(buildingType) {
+                const building = BuildingType[buildingType];
+
+                // 检查资源
+                if (!this.resourceManager.canAfford(building.cost)) {
+                    this.showNotification('❌ 资源不足！');
+                    this.audioManager.playError();
+                    return;
+                }
+
+                // 在城镇中心附近建造
+                const townCenter = this.buildings.find(b => b.data === BuildingType.TOWN_CENTER && b.completed);
+                if (!townCenter) {
+                    this.showNotification('❌ 需要城镇中心！');
+                    return;
+                }
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 150 + Math.random() * 100;
+                const x = townCenter.x + Math.cos(angle) * distance;
+                const y = townCenter.y + Math.sin(angle) * distance;
+
+                this.resourceManager.spend(building.cost);
+                const newBuilding = new Building(buildingType, x, y, 0);
+                this.buildings.push(newBuilding);
+
+                // 派遣村民建造
+                this.selectedUnits.forEach(unit => {
+                    if (unit.data.gatherRate > 0) {
+                        unit.target = {
+                            x: x,
+                            y: y,
+                            action: 'build',
+                            building: newBuilding
+                        };
+                        unit.gathering = null;
+                    }
+                });
+
+                this.audioManager.playBuild();
+                this.showNotification(`🔨 开始建造 ${building.name}`);
+            }
+
+            formatCost(cost) {
+                const icons = {
+                    wood: '🪵',
+                    food: '🌾',
+                    gold: '💰',
+                    stone: '🪨'
+                };
+                return Object.entries(cost).map(([type, amount]) => `${icons[type]}${amount}`).join(' ');
+            }
+
+            updateUI() {
+                document.getElementById('woodCount').textContent = this.resourceManager.get('wood');
+                document.getElementById('foodCount').textContent = this.resourceManager.get('food');
+                document.getElementById('goldCount').textContent = this.resourceManager.get('gold');
+                document.getElementById('stoneCount').textContent = this.resourceManager.get('stone');
+                document.getElementById('populationCount').textContent =
+                    `${this.resourceManager.population}/${this.resourceManager.maxPopulation}`;
+
+                const minutes = Math.floor(this.gameTime / 60000);
+                const seconds = Math.floor((this.gameTime % 60000) / 1000);
+                document.getElementById('gameTime').textContent =
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            showNotification(message) {
+                const container = document.getElementById('notifications');
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.textContent = message;
+                container.appendChild(notification);
+
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+
+            removeEntity(entity) {
+                const index = this.units.indexOf(entity);
+                if (index > -1) {
+                    this.units.splice(index, 1);
+                    return;
+                }
+
+                const buildingIndex = this.buildings.indexOf(entity);
+                if (buildingIndex > -1) {
+                    this.buildings.splice(buildingIndex, 1);
+                }
+            }
+        }
+
+        // ==================== 初始化游戏 ====================
+        const game = new Game();
+    </script>
+</body>
+</html>

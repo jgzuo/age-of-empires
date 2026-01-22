@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Age of Empires</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #8B4513;
+            margin-bottom: 10px;
+            text-align: center;
+            font-family: 'Times New Roman', serif;
+            font-size: 42px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #DAA520;
+            margin-bottom: 15px;
+            font-size: 24px;
+            border-bottom: 2px solid #DAA520;
+            padding-bottom: 5px;
+        }
+
+        p {
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 10px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .feature-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #DAA520;
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .tech-badge {
+            background: linear-gradient(135deg, #DAA520 0%, #8B4513 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .back-button {
+            display: block;
+            width: 200px;
+            margin: 30px auto 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #8B4513 0%, #DAA520 100%);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(139, 69, 19, 0.3);
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.4);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #8B4513;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin-top: 20px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+            border-left: 2px solid #DAA520;
+            padding-left: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #DAA520;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚔️ Age of Empires</h1>
+        <p class="subtitle">帝国时代 - Real-Time Strategy Game Demo</p>
+
+        <div class="section">
+            <h2>📜 游戏背景</h2>
+            <p><strong>Age of Empires（帝国时代）</strong>是由Ensemble Studios开发、Microsoft发行的经典即时战略游戏系列。该系列以其深厚的历史背景、丰富的文明选择和策略玩法而闻名于世。</p>
+            <p>本Demo是一个简化的浏览器版本实现，旨在通过HTML5技术复现RTS游戏的核心机制，包括资源管理、建筑建造、单位生产和战斗系统。</p>
+        </div>
+
+        <div class="section">
+            <h2>🎯 游戏特色</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon">🏰</div>
+                    <p>经典RTS玩法<br>Classic RTS</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">💼</div>
+                    <p>完整经济系统<br>Full Economy</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🗺️</div>
+                    <p>实时小地图<br>Minimap</p>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🎵</div>
+                    <p>沉浸音效<br>Audio Effects</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🛠️ 技术栈</h2>
+            <div class="tech-stack">
+                <span class="tech-badge">HTML5 Canvas</span>
+                <span class="tech-badge">Vanilla JavaScript</span>
+                <span class="tech-badge">Web Audio API</span>
+                <span class="tech-badge">CSS3</span>
+                <span class="tech-badge">ES6+</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 项目数据</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value">1,500+</div>
+                    <div class="stat-label">代码行数<br>Lines of Code</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">1</div>
+                    <div class="stat-label">单文件实现<br>Single File</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">外部依赖<br>Dependencies</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">60</div>
+                    <div class="stat-label">FPS帧率<br>Frame Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>💡 开发理念</h2>
+            <p><strong>技术驱动 (Technology-Driven)</strong>：使用现代Web技术实现复杂的游戏逻辑，展示HTML5 Canvas的强大能力。</p>
+            <p><strong>简洁设计 (Simplicity)</strong>：单文件实现，无依赖，让代码易于理解和修改。</p>
+            <p><strong>教育意义 (Educational)</strong>：作为游戏开发的参考实现，帮助学习RTS游戏的核心机制。</p>
+            <p><strong>开源共享 (Open Source)</strong>：MIT协议，欢迎学习和贡献。</p>
+        </div>
+
+        <div class="section">
+            <h2>🎮 游戏机制详解</h2>
+            <p><strong>资源循环</strong>：村民采集资源 → 建造建筑/训练单位 → 扩展经济和军事</p>
+            <p><strong>人口管理</strong>：建造房屋提升人口上限，平衡经济发展和军事力量</p>
+            <p><strong>战略决策</strong>：资源分配优先级、建筑布局、单位组合</p>
+        </div>
+
+        <div class="section">
+            <h2>🚀 未来规划</h2>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <p><strong>v1.0</strong> (当前) - 基础RTS功能实现</p>
+                </div>
+                <div class="timeline-item">
+                    <p><strong>v1.1</strong> - 添加敌方AI、科技树系统</p>
+                </div>
+                <div class="timeline-item">
+                    <p><strong>v1.2</strong> - 多种文明特性、战役模式</p>
+                </div>
+                <div class="timeline-item">
+                    <p><strong>v2.0</strong> - 多人联机对战、存档系统</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🙏 致谢</h2>
+            <p>特别感谢：</p>
+            <ul style="margin-left: 20px; color: #444; line-height: 1.8;">
+                <li>Microsoft和Ensemble Studios创造的经典Age of Empires系列</li>
+                <li>HTML5 Canvas API开发团队和社区</li>
+                <li>Web Audio API开发者</li>
+                <li>GitHub Pages团队提供免费托管</li>
+                <li>所有开源贡献者的努力</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>📮 联系方式</h2>
+            <p>GitHub: <a href="https://github.com/jgzuo/age-of-empires" style="color: #DAA520;">jgzuo/age-of-empires</a></p>
+        </div>
+
+        <a href="index.html" class="back-button">🔙 返回游戏<br>Back to Game</a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 统计数字动画
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach(stat => {
+                const target = parseInt(stat.textContent);
+                let current = 0;
+                const increment = target / 50;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        stat.textContent = target + (stat.textContent.includes('+') ? '+' : '');
+                        clearInterval(timer);
+                    } else {
+                        stat.textContent = Math.floor(current);
+                    }
+                }, 30);
+            });
+        });
+    </script>
+</body>
+</html>
